@@ -81,6 +81,21 @@ const smartAppRecommendationsFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await prompt(input);
-    return output!;
+    if (!output) {
+      return [];
+    }
+    // Ensure all recommended apps exist in the original availableApps list
+    const recommendedPackageIds = new Set(output.map(app => app.package_id));
+    const validRecommendations = input.availableApps.filter(app => recommendedPackageIds.has(app.package_id));
+    
+    // If the model returns fewer than desired valid apps, fill with other available apps.
+    if (validRecommendations.length < Math.min(3, output.length)) {
+      const existingIds = new Set(validRecommendations.map(app => app.id));
+      const additionalApps = input.availableApps.filter(app => !existingIds.has(app.id));
+      const needed = Math.min(3, output.length) - validRecommendations.length;
+      validRecommendations.push(...additionalApps.slice(0, needed));
+    }
+    
+    return validRecommendations.slice(0, 3);
   }
 );
