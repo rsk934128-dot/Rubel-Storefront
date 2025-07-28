@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
+import { DownloadCloud } from 'lucide-react'
 
 type AppType = {
   id: string
@@ -21,35 +22,71 @@ export default function RubelStore() {
 
   useEffect(() => {
     const fetchApps = async () => {
+      setLoading(true);
       const { data, error } = await supabase.from('apps').select('*').order('name', { ascending: true })
-      if (!error && data) setApps(data)
+      if (!error && data) {
+        setApps(data)
+      } else {
+        console.error("Error fetching apps:", error)
+      }
       setLoading(false)
     }
     fetchApps()
   }, [])
 
-  if (loading) return <p className="text-center text-muted-foreground mt-10">Loading apps...</p>
+  if (loading) {
+    return (
+        <div className="flex justify-center items-center h-64">
+            <p className="text-center text-muted-foreground mt-10">Loading apps...</p>
+        </div>
+    )
+  }
+  
+  if (apps.length === 0) {
+    return (
+        <div className="flex justify-center items-center h-64">
+            <p className="text-center text-muted-foreground mt-10">No apps found. Please add some apps to your Supabase table.</p>
+        </div>
+    )
+  }
 
   return (
-    <div className="p-4">
-      <h2 className="text-2xl font-semibold mb-4">Welcome to the Store</h2>
-      <p className="text-muted-foreground mb-6">Browse our full collection of powerful tools and applications.</p>
+    <div className="container mx-auto px-4 py-8">
+      <div className="text-center mb-12">
+        <h1 className="text-4xl font-bold tracking-tight font-headline">Rubel Storefront</h1>
+        <p className="text-lg text-muted-foreground mt-2">
+          Browse our full collection of powerful tools and applications.
+        </p>
+      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
         {apps.map(app => (
-          <Card key={app.id} className="hover:shadow-lg transition-shadow duration-300 rounded-2xl overflow-hidden">
-            <CardContent className="p-4 flex flex-col items-center text-center space-y-3">
-              <Image
-                src={app.icon_url || 'https://placehold.co/128x128.png'}
-                alt={app.name}
-                width={80}
-                height={80}
-                className="w-20 h-20 object-cover rounded-xl shadow-md"
-              />
-              <div className="flex-grow">
-                <h3 className="font-semibold text-lg">{app.name}</h3>
-                <p className="text-sm text-muted-foreground">v{app.version}</p>
-                <p className="text-xs bg-primary/10 text-primary py-0.5 px-2 rounded-full inline-block mt-1">{app.category}</p>
+          <Card key={app.id} className="hover:shadow-xl transition-shadow duration-300 rounded-2xl overflow-hidden flex flex-col">
+            <CardContent className="p-4 flex flex-col items-center text-center space-y-3 flex-grow">
+              <div className="w-24 h-24 relative">
+                <Image
+                  src={app.icon_url || 'https://placehold.co/128x128.png'}
+                  alt={`${app.name} icon`}
+                  fill
+                  className="object-cover rounded-2xl shadow-md border"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                />
               </div>
-              <a href={app.apk_url} target="_blank" rel="noopener noreferrer" className="w-full">
-                <Button size="sm" className="w-full mt-2 bg-accent hover:bg-accent/90 text-accent-foreground">
+              <div className="flex-grow pt-2">
+                <h3 className="font-semibold text-lg text-foreground">{app.name}</h3>
+                <p className="text-sm text-muted-foreground">v{app.version}</p>
+                <p className="text-xs bg-secondary text-secondary-foreground py-0.5 px-2 rounded-full inline-block mt-2 font-medium">{app.category}</p>
+              </div>
+              <a href={app.apk_url} target="_blank" rel="noopener noreferrer" className="w-full pt-2">
+                <Button size="sm" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
+                  <DownloadCloud className="mr-2 h-4 w-4" />
+                  Install
+                </Button>
+              </a>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  )
+}

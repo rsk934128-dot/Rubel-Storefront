@@ -1,14 +1,12 @@
-import { Header } from "@/components/header";
-import RubelStore from "@/components/RubelStore";
+import RubelStore from '@/components/RubelStore';
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen">
-      <Header />
+    <div className="flex flex-col min-h-screen bg-background">
       <main className="flex-1">
         <RubelStore />
       </main>
-      <footer className="py-6 mt-12 bg-muted/50 border-t">
+      <footer className="py-6 mt-auto bg-muted/40 border-t">
         <div className="container mx-auto text-center text-muted-foreground text-sm">
           © {new Date().getFullYear()} Rubel Storefront. All rights reserved.
         </div>
