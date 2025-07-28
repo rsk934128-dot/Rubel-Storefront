@@ -1,0 +1,79 @@
+'use server';
+
+/**
+ * @fileOverview An AI agent for providing smart app recommendations based on user preferences.
+ *
+ * - getSmartAppRecommendations - A function that returns app recommendations.
+ * - SmartAppRecommendationsInput - The input type for the getSmartAppRecommendations function.
+ * - SmartAppRecommendationsOutput - The return type for the getSmartAppRecommendations function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const SmartAppRecommendationsInputSchema = z.object({
+  userHistory: z
+    .array(z.string())
+    .describe('List of package IDs of apps the user has previously downloaded.'),
+  categoryPreferences: z
+    .array(z.string())
+    .describe('List of categories the user prefers.'),
+  availableApps: z.array(
+    z.object({
+      name: z.string(),
+      package_id: z.string(),
+      description: z.string(),
+      version: z.string(),
+      size: z.string(),
+      apk_url: z.string(),
+      icon_url: z.string(),
+      category: z.string(),
+    })
+  ).describe('List of available apps with their details.'),
+});
+export type SmartAppRecommendationsInput = z.infer<typeof SmartAppRecommendationsInputSchema>;
+
+const SmartAppRecommendationsOutputSchema = z.array(
+  z.object({
+    name: z.string(),
+    package_id: z.string(),
+    description: z.string(),
+    version: z.string(),
+    size: z.string(),
+    apk_url: z.string(),
+    icon_url: z.string(),
+    category: z.string(),
+  })
+);
+export type SmartAppRecommendationsOutput = z.infer<typeof SmartAppRecommendationsOutputSchema>;
+
+export async function getSmartAppRecommendations(input: SmartAppRecommendationsInput): Promise<SmartAppRecommendationsOutput> {
+  return smartAppRecommendationsFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'smartAppRecommendationsPrompt',
+  input: {schema: SmartAppRecommendationsInputSchema},
+  output: {schema: SmartAppRecommendationsOutputSchema},
+  prompt: `You are an AI assistant that suggests apps to users based on their download history and category preferences.
+
+User History: {{#if userHistory}}{{#each userHistory}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}None{{/if}}
+Category Preferences: {{#if categoryPreferences}}{{#each categoryPreferences}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}{{else}}None{{/if}}
+
+Available Apps: {{JSON availableApps}}
+
+Based on the user's history and preferences, recommend the apps from the 'Available Apps' list that the user would be most interested in. Only return apps from the 'Available Apps' list. Return the apps as a JSON array.
+`, 
+});
+
+const smartAppRecommendationsFlow = ai.defineFlow(
+  {
+    name: 'smartAppRecommendationsFlow',
+    inputSchema: SmartAppRecommendationsInputSchema,
+    outputSchema: SmartAppRecommendationsOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);
