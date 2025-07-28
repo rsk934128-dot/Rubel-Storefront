@@ -19,15 +19,20 @@ type AppType = {
 export default function RubelStore() {
   const [apps, setApps] = useState<AppType[]>([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const fetchApps = async () => {
       setLoading(true);
+      setError(null);
       const { data, error } = await supabase.from('apps').select('*').order('name', { ascending: true })
-      if (!error && data) {
-        setApps(data)
+      
+      if (error) {
+        console.error("Error fetching apps:", error.message, error.details);
+        setError(`Error fetching apps: ${error.message}. Check browser console for more details.`);
       } else {
-        console.error("Error fetching apps:", error)
+        console.log("Apps fetched:", data);
+        setApps(data)
       }
       setLoading(false)
     }
@@ -38,6 +43,14 @@ export default function RubelStore() {
     return (
         <div className="flex justify-center items-center h-64">
             <p className="text-center text-muted-foreground mt-10">Loading apps...</p>
+        </div>
+    )
+  }
+
+  if (error) {
+    return (
+        <div className="flex justify-center items-center h-64">
+            <p className="text-center text-destructive mt-10">{error}</p>
         </div>
     )
   }
