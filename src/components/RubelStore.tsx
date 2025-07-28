@@ -5,7 +5,8 @@ import { supabase } from '@/lib/supabase'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
-import { DownloadCloud } from 'lucide-react'
+import { DownloadCloud, ServerCrash, Inbox } from 'lucide-react'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 type AppType = {
   id: string
@@ -49,16 +50,25 @@ export default function RubelStore() {
 
   if (error) {
     return (
-        <div className="flex justify-center items-center h-64">
-            <p className="text-center text-destructive mt-10">{error}</p>
-        </div>
+        <Alert variant="destructive" className="mt-10 max-w-2xl mx-auto">
+            <ServerCrash className="h-4 w-4" />
+            <AlertTitle>Error Fetching Apps</AlertTitle>
+            <AlertDescription>
+                {error}
+                <p className="mt-2 text-xs">Please ensure your Supabase table is set up correctly and RLS policies are in place.</p>
+            </AlertDescription>
+        </Alert>
     )
   }
   
   if (apps.length === 0) {
     return (
-        <div className="flex justify-center items-center h-64">
-            <p className="text-center text-muted-foreground mt-10">No apps found. Please add some apps to your Supabase table.</p>
+        <div className="flex flex-col justify-center items-center h-64 text-center">
+            <Inbox className="h-12 w-12 text-muted-foreground" />
+            <h3 className="text-xl font-semibold mt-4">No Apps Found</h3>
+            <p className="text-muted-foreground mt-2">
+              It looks like your app store is empty. Please add some apps to your 'apps' table in Supabase.
+            </p>
         </div>
     )
   }
