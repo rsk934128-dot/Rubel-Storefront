@@ -1,8 +1,10 @@
+import { Header } from "@/components/header";
 import RubelStore from '@/components/RubelStore';
 
 export default function Home() {
   return (
     <div className="flex flex-col min-h-screen bg-background">
+      <Header />
       <main className="flex-1">
         <RubelStore />
       </main>

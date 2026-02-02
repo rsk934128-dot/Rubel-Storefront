@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import { DownloadCloud, ServerCrash, Inbox } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Skeleton } from "@/components/ui/skeleton"
 
 type AppType = {
   id: string
@@ -16,6 +17,20 @@ type AppType = {
   apk_url: string
   category: string
 }
+
+const AppCardSkeleton = () => (
+  <Card className="rounded-2xl overflow-hidden flex flex-col">
+    <CardContent className="p-4 flex flex-col items-center text-center space-y-3 flex-grow">
+      <Skeleton className="w-24 h-24 rounded-2xl" />
+      <div className="flex-grow pt-2 w-full space-y-2">
+        <Skeleton className="h-6 w-3/4 mx-auto" />
+        <Skeleton className="h-4 w-1/2 mx-auto" />
+        <Skeleton className="h-5 w-1/3 mx-auto" />
+      </div>
+      <Skeleton className="h-9 w-full" />
+    </CardContent>
+  </Card>
+)
 
 export default function RubelStore() {
   const [apps, setApps] = useState<AppType[]>([])
@@ -57,9 +72,11 @@ export default function RubelStore() {
 
   if (loading) {
     return (
-        <div className="flex justify-center items-center h-64">
-            <p className="text-center text-muted-foreground mt-10">Loading apps...</p>
+      <div className="container mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+          {Array.from({ length: 10 }).map((_, i) => <AppCardSkeleton key={i} />)}
         </div>
+      </div>
     )
   }
 
