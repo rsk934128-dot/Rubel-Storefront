@@ -26,11 +26,26 @@ export default function RubelStore() {
     const fetchApps = async () => {
       setLoading(true);
       setError(null);
+      
+      if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+        setError("Supabase URL or Anon Key is missing. Please check your .env file and restart the server.");
+        setLoading(false);
+        return;
+      }
+
       const { data, error } = await supabase.from('apps').select('*').order('name', { ascending: true })
       
       if (error) {
         console.error("Error fetching apps:", error.message, error.details);
-        setError(`Error fetching apps: ${error.message}. Check browser console for more details.`);
+        let errorMessage = `Error fetching apps: ${error.message}.`;
+        if (error.message.includes("relation") && error.message.includes("does not exist")) {
+            errorMessage += " It seems the 'apps' table doesn't exist in your database. Please run the SQL script to create it.";
+        } else if (error.message.toLowerCase().includes('failed to fetch')) {
+            errorMessage += " This might be a network issue or incorrect Supabase URL in your .env file. Please verify it and restart the server.";
+        } else {
+            errorMessage += " Check browser console for more details.";
+        }
+        setError(errorMessage);
       } else {
         console.log("Apps fetched:", data);
         setApps(data)
@@ -52,10 +67,9 @@ export default function RubelStore() {
     return (
         <Alert variant="destructive" className="mt-10 max-w-2xl mx-auto">
             <ServerCrash className="h-4 w-4" />
-            <AlertTitle>Error Fetching Apps</AlertTitle>
+            <AlertTitle>Something went wrong!</AlertTitle>
             <AlertDescription>
                 {error}
-                <p className="mt-2 text-xs">Please ensure your Supabase table is set up correctly and RLS policies are in place.</p>
             </AlertDescription>
         </Alert>
     )
