@@ -1,8 +1,12 @@
 # Rubel Storefront
 
+![Rubel Storefront Banner](https://picsum.photos/seed/rubel-banner/1280/640)
+
 Welcome to **Rubel Storefront**, a modern and sleek application storefront built with Next.js, Tailwind CSS, and Supabase. This project serves as a platform to browse and discover powerful tools and applications.
 
 ## ✨ Features
+
+![App Grid](https://picsum.photos/seed/rubel-grid/800/600)
 
 ### Current Features
 - **Browse Apps**: View a list of applications fetched directly from a Supabase database.
